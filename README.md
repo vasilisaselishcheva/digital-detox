@@ -91,13 +91,16 @@ footer{text-align:center;color:var(--muted);font:11px Arial,sans-serif;letter-sp
 <script>
 const questions = [{"question": "How likely are you to use a screen shortly before going to sleep?", "options": [{"label": "Very likely", "points": 4}, {"label": "Quite likely", "points": 3}, {"label": "Not very likely", "points": 2}, {"label": "Never", "points": 1}]}, {"question": "How many social media platforms do you use?", "options": [{"label": "None", "points": 1}, {"label": "1–2", "points": 2}, {"label": "3–4", "points": 3}, {"label": "5 or more", "points": 4}]}, {"question": "How would you describe your ability to concentrate?", "options": [{"label": "Very good", "points": 1}, {"label": "Quite good", "points": 2}, {"label": "Quite poor", "points": 3}, {"label": "Very poor", "points": 4}]}, {"question": "How often do you use more than one device or media source at the same time (for example, scrolling while watching TV)?", "options": [{"label": "All the time", "points": 4}, {"label": "Quite often", "points": 3}, {"label": "Sometimes", "points": 2}, {"label": "Never or hardly ever", "points": 1}]}, {"question": "When you are online or using social media, how likely are you to compare yourself with other people?", "options": [{"label": "Very likely", "points": 4}, {"label": "Likely", "points": 3}, {"label": "Not very likely", "points": 2}, {"label": "Never", "points": 1}]}, {"question": "Approximately how much time do you spend on social media each day?", "options": [{"label": "Less than 30 minutes", "points": 1}, {"label": "30–60 minutes", "points": 2}, {"label": "1–2 hours", "points": 3}, {"label": "More than 2 hours", "points": 4}]}, {"question": "How likely are you to check work emails at weekends or while on holiday?", "options": [{"label": "Very likely", "points": 4}, {"label": "Quite likely", "points": 3}, {"label": "Fairly unlikely", "points": 2}, {"label": "Very unlikely", "points": 1}]}, {"question": "How often do you experience back pain, eye strain or headaches after using digital devices?", "options": [{"label": "Very often", "points": 4}, {"label": "Fairly often", "points": 3}, {"label": "From time to time", "points": 2}, {"label": "Never", "points": 1}]}, {"question": "How do you feel when the Wi-Fi stops working?", "options": [{"label": "A little irritated", "points": 2}, {"label": "Quite annoyed", "points": 3}, {"label": "It does not affect my mood much", "points": 1}, {"label": "Really anxious", "points": 4}]}];
 const results = [{"min": 9, "max": 15, "level": "LEVEL 1 · HEALTHY BALANCE", "title": "You have a healthy balance with technology!", "description": "You seem to use technology in a balanced way. You can enjoy digital tools while still making time to disconnect and enjoy offline life.", "tip": "Keep doing what works: protect screen-free moments and stay present with the people around you."}, {"min": 16, "max": 22, "level": "LEVEL 2 · SOME DEPENDENCE", "title": "You're fairly dependent on technology.", "description": "Technology is an important part of your everyday routine, although you still seem to have a reasonable connection with the offline world.", "tip": "Try taking regular breaks, switching off non-essential notifications and giving people around you your full attention."}, {"min": 23, "max": 29, "level": "LEVEL 3 · HIGH ATTACHMENT", "title": "You're very attached to technology.", "description": "Digital devices appear to play a major role in your day. They may sometimes affect your concentration, productivity or time offline.", "tip": "Try reducing media multitasking, setting screen-free periods and keeping your phone away during focused activities."}, {"min": 30, "max": 36, "level": "LEVEL 4 · DETOX TIME", "title": "A digital detox may be helpful!", "description": "Your answers suggest that your digital habits may be affecting your wellbeing or work–life balance.", "tip": "Consider a short, realistic digital detox: reduce unnecessary screen time, pause notifications and reconnect with offline activities."}];
+
 function initialiseQuiz() {
   const questionsEl = document.getElementById("questions");
   if (!questionsEl || questionsEl.dataset.ready === "yes") return;
   questionsEl.dataset.ready = "yes";
+
   questions.forEach((q, i) => {
     const section = document.createElement("section");
     section.className = "question";
+
     const title = document.createElement("p");
     title.className = "qtitle";
     const number = document.createElement("span");
@@ -106,35 +109,44 @@ function initialiseQuiz() {
     title.appendChild(number);
     title.appendChild(document.createTextNode(q.question));
     section.appendChild(title);
+
     const opts = document.createElement("div");
     opts.className = "options";
+
     q.options.forEach((o) => {
       const label = document.createElement("label");
       label.className = "option";
+
       const input = document.createElement("input");
       input.type = "radio";
       input.name = "q" + i;
       input.value = String(o.points);
       input.addEventListener("change", updateProgress);
+
       const answerText = document.createElement("span");
       answerText.textContent = o.label;
+
       const points = document.createElement("span");
       points.className = "points";
       points.textContent = o.points + (o.points === 1 ? " pt" : " pts");
+
       label.appendChild(input);
       label.appendChild(answerText);
       label.appendChild(points);
       opts.appendChild(label);
     });
+
     section.appendChild(opts);
     questionsEl.appendChild(section);
   });
+
   document.getElementById("resetBtn").addEventListener("click", resetQuiz);
   document.getElementById("editBtn").addEventListener("click", () => {
     document.getElementById("resultPanel").classList.remove("is-visible"); document.getElementById("resultPanel").style.display = "none";
     document.getElementById("quizPanel").scrollIntoView({behavior: "smooth", block: "start"});
   });
 }
+
 function updateProgress() {
   const answered = questions.filter((q, i) =>
     document.querySelector('input[name="q' + i + '"]:checked')
@@ -145,10 +157,12 @@ function updateProgress() {
   document.getElementById("progressBar").style.width = percent + "%";
   document.getElementById("error").style.display = "none";
 }
+
 function calculateResult() {
   const answers = questions.map((q, i) =>
     document.querySelector('input[name="q' + i + '"]:checked')
   );
+
   if (answers.some(answer => !answer)) {
     document.getElementById("error").style.display = "block";
     const firstMissing = answers.findIndex(answer => !answer);
@@ -156,20 +170,25 @@ function calculateResult() {
     if (firstQuestion) firstQuestion.scrollIntoView({behavior: "smooth", block: "center"});
     return;
   }
+
   const total = answers.reduce((sum, answer) => sum + Number(answer.value), 0);
   const result = results.find(item => total >= item.min && total <= item.max);
+
   if (!result) {
     document.getElementById("error").textContent = "Something went wrong while calculating the score. Please try again.";
     document.getElementById("error").style.display = "block";
     return;
   }
+
   document.getElementById("scoreLine").textContent = "YOUR SCORE: " + total + " / 36  ·  " + result.level;
   document.getElementById("resultTitle").textContent = result.title;
   document.getElementById("resultDescription").textContent = result.description;
+
   const panel = document.getElementById("resultPanel");
   panel.classList.add("is-visible"); panel.style.display = "block";
   panel.scrollIntoView({behavior: "smooth", block: "start"});
 }
+
 function resetQuiz() {
   document.getElementById("quizForm").reset();
   document.getElementById("resultPanel").classList.remove("is-visible"); document.getElementById("resultPanel").style.display = "none";
@@ -177,6 +196,7 @@ function resetQuiz() {
   updateProgress();
   document.getElementById("quizPanel").scrollIntoView({behavior: "smooth", block: "start"});
 }
+
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", initialiseQuiz);
 } else {
